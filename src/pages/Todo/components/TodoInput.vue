@@ -1,8 +1,28 @@
-<script setup lang="ts"></script>
+<script setup lang="ts">
+import useTodosStore from '@/stores/todos';
+import { ref } from 'vue';
+
+const todosStore = useTodosStore();
+
+const title = ref('');
+
+function onSubmit() {
+  if (title.value) {
+    todosStore.add(title.value);
+    title.value = '';
+  }
+}
+</script>
 
 <template>
   <!-- TODO: v-model 綁定輸入值、@keydown.enter 新增、@blur 清空 -->
-  <input class="input" placeholder="What needs to be done?" autofocus />
+  <input
+    class="input"
+    placeholder="What needs to be done?"
+    autofocus
+    v-model.trim="title"
+    @keyup.enter="onSubmit"
+  />
 </template>
 
 <style scoped lang="scss">

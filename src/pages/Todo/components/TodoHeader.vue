@@ -1,4 +1,8 @@
-<script setup lang="ts"></script>
+<script setup lang="ts">
+import useTodosStore from '@/stores/todos';
+
+const todosStore = useTodosStore();
+</script>
 
 <template>
   <div class="todo-header">

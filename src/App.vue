@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import TodoPage from './pages/Todo/TodoPage.vue';
+import { RouterView } from 'vue-router';
 </script>
 
 <template>
-  <TodoPage />
+  <RouterView />
 </template>

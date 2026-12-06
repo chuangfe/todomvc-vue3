@@ -1,10 +1,13 @@
 <script setup lang="ts">
+import useTodosStore from '@/stores/todos.js';
 import TodoFooter from './components/TodoFooter.vue';
 import TodoHeader from './components/TodoHeader.vue';
 import TodoInfo from './components/TodoInfo.vue';
 import TodoInput from './components/TodoInput.vue';
 import TodoItem from './components/TodoItem.vue';
 import TodoToggleAll from './components/TodoToggleAll.vue';
+
+const todosStore = useTodosStore();
 </script>
 
 <template>
@@ -14,7 +17,7 @@ import TodoToggleAll from './components/TodoToggleAll.vue';
     <div class="main-content">
       <div class="actions-container">
         <!-- TODO: 有 todo 時才顯示 (v-if) -->
-        <div class="toggle-all">
+        <div class="toggle-all" v-if="todosStore.computeds.hasTodos">
           <TodoToggleAll />
         </div>
 
@@ -23,8 +26,8 @@ import TodoToggleAll from './components/TodoToggleAll.vue';
 
       <ul class="todo-list">
         <!-- TODO: 改成 v-for 渲染 todos，並依 filter 篩選 -->
-        <li class="todo-li">
-          <TodoItem />
+        <li class="todo-li" v-for="todo in todosStore.todos" :key="todo.id">
+          <TodoItem v-bind:todo="todo" v-model:title="todo.title" />
         </li>
       </ul>
 

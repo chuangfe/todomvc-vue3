@@ -1,39 +1,41 @@
-<script setup lang="ts"></script>
+<script setup lang="ts">
+import useTodosStore, { TODO_FILTERS } from '@/stores/todos';
+import { computed } from 'vue';
+
+const todosStore = useTodosStore();
+</script>
 
 <template>
-  <div class="todo-footer" data-testid="todo-footer">
+  <div
+    class="todo-footer"
+    data-testid="todo-footer"
+    v-if="todosStore.computeds.hasTodos"
+  >
     <div class="flex">
       <span class="todo-count" data-testid="todo-count">
-        <strong>1</strong> item left
+        <strong>{{ todosStore.computeds.todosUncompletedLength }}</strong> item
+        left
       </span>
 
       <!-- TODO: 有已完成項目時才顯示 (v-if)，@click 清除已完成 -->
-      <button class="clear-completed" data-testid="clear-completed-button">
+      <button
+        class="clear-completed"
+        data-testid="clear-completed-button"
+        @click="todosStore.clearCompleted"
+        v-if="todosStore.computeds.hasTodosCompleted"
+      >
         Clear completed
       </button>
     </div>
 
     <ul class="filters">
       <!-- TODO: 改成 v-for 渲染 All / Active / Completed，目前選中的加上 selected class -->
-      <li>
-        <a class="filter-content selected" href="#/" data-testid="filter-all"
-          >All</a
-        >
-      </li>
-      <li>
+      <li v-for="value in TODO_FILTERS" :key="value">
         <a
-          class="filter-content"
-          href="#/active"
-          data-testid="filter-active"
-          >Active</a
-        >
-      </li>
-      <li>
-        <a
-          class="filter-content"
-          href="#/completed"
-          data-testid="filter-completed"
-          >Completed</a
+          :class="['filter-content', { selected: value === todosStore.filter }]"
+          :href="`#/${value}`"
+          :data-testid="`filter-${value}`"
+          >{{ value.toLocaleUpperCase() }}</a
         >
       </li>
     </ul>

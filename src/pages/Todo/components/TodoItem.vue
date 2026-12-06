@@ -1,22 +1,80 @@
-<script setup lang="ts"></script>
+<script setup lang="ts">
+import useTodosStore, { type Todo } from '@/stores/todos';
+import { ref, computed, nextTick } from 'vue';
+
+const todosStore = useTodosStore();
+
+const props = defineProps<{ todo: Todo }>();
+
+// 上層傳入的標題模型
+const titleModel = defineModel('title', { required: true });
+
+// todo 編輯中 input 的值
+const titleDraft = ref(props.todo.title);
+
+// todo 是不是在編輯中
+const isEditing = computed(() => props.todo.id === todosStore.editingTodoId);
+
+// 編輯中的 input, 用 ref 抓取並主動觸發 focus
+const editInput = ref<HTMLInputElement>();
+
+// 更新 todo
+async function onEdit() {
+  // 重置標題
+  titleDraft.value = props.todo.title;
+  // 設定編輯中的 todo
+  todosStore.setEditingTodoId(props.todo.id);
+
+  // 等 vue 更新 dom
+  await nextTick();
+
+  editInput.value?.focus();
+}
+
+function onSubmit() {
+  // 有標題才更新 todo
+  if (titleDraft.value) {
+    titleModel.value = titleDraft.value;
+  }
+
+  // 取消編輯模式
+  todosStore.setEditingTodoId('');
+}
+
+function onEsc() {
+  // 這個 event 的定義是取消編輯, 所以要重置草稿
+  titleDraft.value = props.todo.title;
+
+  // 取消編輯模式
+  todosStore.setEditingTodoId('');
+}
+</script>
 
 <template>
   <!-- TODO: 依狀態切換 class="completed" / "editing" -->
-  <div class="todo-item">
+  <div
+    :class="['todo-item', { editing: isEditing, completed: todo.completed }]"
+  >
     <!-- TODO: 編輯模式 (v-if="editing")：顯示 .edit，否則顯示 .view -->
-    <!--
-    <input class="edit" autofocus />
-    -->
+    <input
+      class="edit"
+      ref="editInput"
+      v-if="isEditing"
+      v-model.trim="titleDraft"
+      @keyup.enter="onSubmit"
+      @keyup.esc="onEsc"
+      @blur="onSubmit"
+    />
 
     <!-- TODO: @dblclick 進入編輯模式 -->
-    <div class="view">
+    <div class="view" @dblclick="onEdit" v-else>
       <!-- TODO: v-model 綁定 completed -->
-      <input class="toggle" type="checkbox" />
+      <input class="toggle" type="checkbox" v-model="todo.completed" />
 
-      <div class="label">Sample todo</div>
+      <div class="label">{{ todo.title }}</div>
 
       <!-- TODO: @click 刪除 -->
-      <button class="destroy" />
+      <button class="destroy" @click="todosStore.remove(todo.id)" />
     </div>
   </div>
 </template>

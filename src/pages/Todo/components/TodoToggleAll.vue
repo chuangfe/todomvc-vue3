@@ -1,8 +1,17 @@
-<script setup lang="ts"></script>
+<script setup lang="ts">
+import useTodosStore from '@/stores/todos';
+
+const todosStore = useTodosStore();
+</script>
 
 <template>
   <!-- TODO: v-model 綁定「全部完成」狀態 -->
-  <input id="toggle-all" class="toggle-input" type="checkbox" />
+  <input
+    id="toggle-all"
+    class="toggle-input"
+    type="checkbox"
+    v-model="todosStore.todosToggleAll"
+  />
 
   <label class="toggle-label" for="toggle-all">Mark all as complete</label>
 </template>
